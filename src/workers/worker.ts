@@ -1,9 +1,9 @@
 import "dotenv/config";
 
-import IORedis from "ioredis";
+import { Redis } from "ioredis";
 import { Worker } from "bullmq";
 
-const connection = new IORedis(
+const connection = new Redis(
   process.env.REDIS_URL ?? "redis://127.0.0.1:6379",
   {
     maxRetriesPerRequest: null,

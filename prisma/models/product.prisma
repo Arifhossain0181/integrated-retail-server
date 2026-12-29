@@ -1,0 +1,75 @@
+// Products, sellable variants, SKU/barcode and product images.
+
+model Product {
+  id             String        @id @default(cuid())
+  organizationId String
+  categoryId     String?
+  brandId        String?
+  name           String
+  slug           String
+  description    String?
+  status         ProductStatus @default(DRAFT)
+  unit           String        @default("PCS")
+  isFeatured     Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  archivedAt     DateTime?
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  category     Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  brand        Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  variants     ProductVariant[]
+  images       ProductImage[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, categoryId, status])
+  @@index([organizationId, brandId])
+  @@map("products")
+}
+
+model ProductVariant {
+  id             String   @id @default(cuid())
+  organizationId String
+  productId      String
+  name           String?
+  sku            String
+  barcode        String?
+  attributes     Json?
+  costPrice      Decimal  @default(0) @db.Decimal(14, 2)
+  sellingPrice   Decimal  @default(0) @db.Decimal(14, 2)
+  compareAtPrice Decimal? @db.Decimal(14, 2)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  product            Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  inventoryBalances  InventoryBalance[]
+  inventoryMovements InventoryMovement[]
+  reservations       StockReservation[]
+  orderItems         OrderItem[]
+  purchaseItems      PurchaseOrderItem[]
+  goodsReceiptItems  GoodsReceiptItem[]
+  salesReturnItems   SalesReturnItem[]
+
+  @@unique([organizationId, sku])
+  @@unique([organizationId, barcode])
+  @@index([productId, isActive])
+  @@index([organizationId, sellingPrice])
+  @@map("product_variants")
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  altText   String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+  @@map("product_images")
+}

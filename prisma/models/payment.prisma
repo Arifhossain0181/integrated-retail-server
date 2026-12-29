@@ -1,0 +1,64 @@
+model Payment {
+  id                String        @id @default(cuid())
+  organizationId    String
+  orderId           String
+  method            PaymentMethod
+  status            PaymentStatus @default(PENDING)
+  amount            Decimal       @db.Decimal(14, 2)
+  currency          String        @default("BDT") @db.VarChar(3)
+  provider          String?
+  providerReference String?
+  idempotencyKey    String?
+  paidAt            DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  order        Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  refunds      Refund[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, status, createdAt])
+  @@index([orderId, status])
+  @@index([provider, providerReference])
+  @@map("payments")
+}
+
+model Refund {
+  id                String       @id @default(cuid())
+  organizationId    String
+  paymentId         String
+  amount            Decimal      @db.Decimal(14, 2)
+  status            RefundStatus @default(PENDING)
+  reason            String?
+  providerReference String?
+  processedAt       DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  payment      Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status, createdAt])
+  @@index([paymentId])
+  @@map("refunds")
+}
+
+model WebhookEvent {
+  id              String                  @id @default(cuid())
+  organizationId  String?
+  provider        String
+  providerEventId String
+  eventType       String
+  payload         Json
+  status          WebhookProcessingStatus @default(RECEIVED)
+  receivedAt      DateTime                @default(now())
+  processedAt     DateTime?
+  lastError       String?
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerEventId])
+  @@index([status, receivedAt])
+  @@map("webhook_events")
+}

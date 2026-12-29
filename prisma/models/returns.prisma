@@ -1,0 +1,40 @@
+model SalesReturn {
+  id             String       @id @default(cuid())
+  organizationId String
+  orderId        String
+  returnNumber   String
+  status         ReturnStatus @default(REQUESTED)
+  reason         String?
+  refundTotal    Decimal      @default(0) @db.Decimal(14, 2)
+  requestedAt    DateTime     @default(now())
+  processedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  order        Order             @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  items        SalesReturnItem[]
+
+  @@unique([organizationId, returnNumber])
+  @@index([organizationId, status, createdAt])
+  @@index([orderId])
+  @@map("sales_returns")
+}
+
+model SalesReturnItem {
+  id            String  @id @default(cuid())
+  salesReturnId String
+  orderItemId   String
+  variantId     String
+  quantity      Decimal @db.Decimal(14, 3)
+  restock       Boolean @default(false)
+  conditionNote String?
+
+  salesReturn SalesReturn    @relation(fields: [salesReturnId], references: [id], onDelete: Cascade)
+  orderItem   OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@index([salesReturnId])
+  @@index([orderItemId])
+  @@map("sales_return_items")
+}

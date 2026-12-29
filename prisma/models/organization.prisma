@@ -1,0 +1,70 @@
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  legalName String?
+  phone     String?
+  email     String?
+  currency  String   @default("BDT") @db.VarChar(3)
+  timezone  String   @default("Asia/Dhaka")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members            OrganizationMember[]
+  branches           Branch[]
+  roles              Role[]
+  categories         Category[]
+  brands             Brand[]
+  products           Product[]
+  productVariants    ProductVariant[]
+  warehouses         Warehouse[]
+  inventoryBalances  InventoryBalance[]
+  inventoryMovements InventoryMovement[]
+  stockReservations  StockReservation[]
+  customers          Customer[]
+  orders             Order[]
+  payments           Payment[]
+  refunds            Refund[]
+  vendors            Vendor[]
+  purchaseOrders     PurchaseOrder[]
+  shipments          Shipment[]
+  cashSessions       CashSession[]
+  salesReturns       SalesReturn[]
+  auditLogs          AuditLog[]
+  idempotencyRecords IdempotencyRecord[]
+  outboxEvents       OutboxEvent[]
+  webhookEvents      WebhookEvent[]
+
+  @@index([isActive, createdAt])
+  @@map("organizations")
+}
+
+model Branch {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  code           String
+  phone          String?
+  email          String?
+  addressLine1   String?
+  addressLine2   String?
+  city           String?
+  district       String?
+  postalCode     String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  members        OrganizationMember[]
+  warehouses     Warehouse[]
+  orders         Order[]
+  purchaseOrders PurchaseOrder[]
+  cashSessions   CashSession[]
+  shipments      Shipment[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, isActive])
+  @@map("branches")
+}

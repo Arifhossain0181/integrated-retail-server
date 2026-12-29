@@ -1,0 +1,25 @@
+model Shipment {
+  id             String         @id @default(cuid())
+  organizationId String
+  branchId       String?
+  orderId        String
+  courierName    String
+  trackingNumber String?
+  status         ShipmentStatus @default(PENDING)
+  deliveryFee    Decimal        @default(0) @db.Decimal(14, 2)
+  codAmount      Decimal        @default(0) @db.Decimal(14, 2)
+  assignedAt     DateTime?
+  shippedAt      DateTime?
+  deliveredAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  order        Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status, createdAt])
+  @@index([courierName, trackingNumber])
+  @@index([orderId])
+  @@map("shipments")
+}

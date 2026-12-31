@@ -348,6 +348,18 @@ async function main(): Promise<void> {
     },
   });
 
+  const defaultBranch = await prisma.branch.findFirst({
+    where: { organizationId: organization.id, isDefault: true },
+    select: { id: true },
+  });
+
+  if (!defaultBranch) {
+    await prisma.branch.update({
+      where: { id: branch.id },
+      data: { isDefault: true },
+    });
+  }
+
   const permissionIds = new Map<string, string>();
   for (const permission of permissions) {
     const existing = await prisma.permission.findUnique({

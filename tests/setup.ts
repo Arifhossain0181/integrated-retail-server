@@ -15,3 +15,7 @@ if (!databaseName.endsWith("_test")) {
 }
 
 process.env.DATABASE_URL = testDatabaseUrl;
+
+if (process.env.NODE_ENV === "test") {
+  process.env.AUTH_TEST_ENABLED = "true";
+}

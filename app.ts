@@ -5,6 +5,9 @@ import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
 
 import authRoutes from "./src/modules/auth/auth.routes.js";
+import organizationRoutes from "./src/modules/organizations/organization.routes.js";
+import branchRoutes from "./src/modules/branches/branch.routes.js";
+import { errorHandler } from "./src/common/middleware/error-handler.js";
 import { prisma } from "./src/common/database/prisma.js";
 import { redis } from "./src/common/redis/client.js";
 import { sanitizeBody } from "./src/common/security/sanitize.js";
@@ -56,6 +59,8 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/organizations", organizationRoutes);
+app.use("/api/v1/organizations", branchRoutes);
 
 app.get("/api/v1/health", (_req, res) => {
   res.status(200).json({
@@ -63,6 +68,12 @@ app.get("/api/v1/health", (_req, res) => {
     message: "Integrated Retail Backend Running",
   });
 });
+
+app.use((_req, res) => {
+  res.status(404).json({ success: false, message: "Route not found" });
+});
+
+app.use(errorHandler);
 
 async function isDependencyUp(operation: () => Promise<unknown>, timeoutMs = 2000): Promise<boolean> {
   return Promise.race([

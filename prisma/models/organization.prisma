@@ -59,6 +59,7 @@ model Branch {
   district       String?
   postalCode     String?
   status         BranchStatus @default(ACTIVE)
+  isDefault      Boolean      @default(false)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 

@@ -14,12 +14,14 @@ enum OrganizationStatus {
   ACTIVE
   SUSPENDED
   CLOSED
+  ARCHIVED
 }
 
 enum BranchStatus {
   ACTIVE
   INACTIVE
   CLOSED
+  ARCHIVED
 }
 
 enum BusinessType {

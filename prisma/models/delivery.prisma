@@ -1,5 +1,5 @@
 model Shipment {
-  id             String         @id @default(cuid())
+  id             String         @id @default(uuid())
   organizationId String
   branchId       String?
   orderId        String
@@ -14,12 +14,13 @@ model Shipment {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  order        Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch?      @relation(fields: [branchId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  order        Order        @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([organizationId, status, createdAt])
   @@index([courierName, trackingNumber])
   @@index([orderId])
+  @@index([organizationId, orderId])
   @@map("shipments")
 }

@@ -10,6 +10,26 @@ enum MembershipStatus {
   SUSPENDED
 }
 
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum BranchStatus {
+  ACTIVE
+  INACTIVE
+  CLOSED
+}
+
+enum BusinessType {
+  RETAIL
+  WHOLESALE
+  ECOMMERCE
+  HYBRID
+  OTHER
+}
+
 enum ProductStatus {
   DRAFT
   ACTIVE

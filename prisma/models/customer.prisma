@@ -1,5 +1,5 @@
 model Customer {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   name           String
   phone          String
@@ -9,33 +9,37 @@ model Customer {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   addresses    CustomerAddress[]
   orders       Order[]
 
+  @@unique([id, organizationId])
   @@unique([organizationId, phone])
   @@index([organizationId, name])
   @@index([organizationId, email])
+  @@index([organizationId, createdAt])
   @@map("customers")
 }
 
 model CustomerAddress {
-  id           String   @id @default(cuid())
-  customerId   String
-  label        String?
-  recipient    String
-  phone        String
-  addressLine1 String
-  addressLine2 String?
-  city         String?
-  district     String?
-  postalCode   String?
-  isDefault    Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String   @id @default(uuid())
+  organizationId String
+  customerId     String
+  label          String?
+  recipient      String
+  phone          String
+  addressLine1   String
+  addressLine2   String?
+  city           String?
+  district       String?
+  postalCode     String?
+  isDefault      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customer     Customer     @relation(fields: [customerId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
-  @@index([customerId, isDefault])
+  @@index([organizationId, customerId, isDefault])
   @@map("customer_addresses")
 }

@@ -1,5 +1,5 @@
 model Payment {
-  id                String        @id @default(cuid())
+  id                String        @id @default(uuid())
   organizationId    String
   orderId           String
   method            PaymentMethod
@@ -13,19 +13,22 @@ model Payment {
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  order        Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  order        Order        @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
   refunds      Refund[]
 
+  @@unique([id, organizationId])
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, status, createdAt])
+  @@index([organizationId, orderId])
+  @@index([organizationId, paidAt])
   @@index([orderId, status])
   @@index([provider, providerReference])
   @@map("payments")
 }
 
 model Refund {
-  id                String       @id @default(cuid())
+  id                String       @id @default(uuid())
   organizationId    String
   paymentId         String
   amount            Decimal      @db.Decimal(14, 2)
@@ -36,17 +39,19 @@ model Refund {
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  payment      Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  payment      Payment      @relation(fields: [paymentId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
+  @@unique([id, organizationId])
   @@index([organizationId, status, createdAt])
+  @@index([organizationId, paymentId])
   @@index([paymentId])
   @@map("refunds")
 }
 
 model WebhookEvent {
-  id              String                  @id @default(cuid())
-  organizationId  String?
+  id              String                  @id @default(uuid())
+  organizationId  String
   provider        String
   providerEventId String
   eventType       String
@@ -56,9 +61,9 @@ model WebhookEvent {
   processedAt     DateTime?
   lastError       String?
 
-  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@unique([provider, providerEventId])
-  @@index([status, receivedAt])
+  @@index([organizationId, status, receivedAt])
   @@map("webhook_events")
 }

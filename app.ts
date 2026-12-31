@@ -5,6 +5,8 @@ import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
 
 import authRoutes from "./src/modules/auth/auth.routes.js";
+import { prisma } from "./src/common/database/prisma.js";
+import { redis } from "./src/common/redis/client.js";
 import { sanitizeBody } from "./src/common/security/sanitize.js";
 
 const app = express();
@@ -59,6 +61,33 @@ app.get("/api/v1/health", (_req, res) => {
   res.status(200).json({
     success: true,
     message: "Integrated Retail Backend Running",
+  });
+});
+
+async function isDependencyUp(operation: () => Promise<unknown>, timeoutMs = 2000): Promise<boolean> {
+  return Promise.race([
+    operation().then(
+      () => true,
+      () => false,
+    ),
+    new Promise<boolean>((resolve) => {
+      setTimeout(() => resolve(false), timeoutMs).unref();
+    }),
+  ]);
+}
+
+app.get("/api/v1/health/ready", async (_req, res) => {
+  const [database, cache] = await Promise.all([
+    isDependencyUp(() => prisma.$queryRaw`SELECT 1`),
+    isDependencyUp(() => redis.ping()),
+  ]);
+
+  const ready = database && cache;
+
+  res.status(ready ? 200 : 503).json({
+    success: ready,
+    database: database ? "up" : "down",
+    redis: cache ? "up" : "down",
   });
 });
 

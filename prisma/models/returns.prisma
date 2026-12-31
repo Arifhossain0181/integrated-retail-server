@@ -1,5 +1,5 @@
 model SalesReturn {
-  id             String       @id @default(cuid())
+  id             String       @id @default(uuid())
   organizationId String
   orderId        String
   returnNumber   String
@@ -11,10 +11,11 @@ model SalesReturn {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  order        Order             @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  order        Order             @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
   items        SalesReturnItem[]
 
+  @@unique([id, organizationId])
   @@unique([organizationId, returnNumber])
   @@index([organizationId, status, createdAt])
   @@index([orderId])
@@ -22,19 +23,21 @@ model SalesReturn {
 }
 
 model SalesReturnItem {
-  id            String  @id @default(cuid())
-  salesReturnId String
-  orderItemId   String
-  variantId     String
-  quantity      Decimal @db.Decimal(14, 3)
-  restock       Boolean @default(false)
-  conditionNote String?
+  id             String  @id @default(uuid())
+  organizationId String
+  salesReturnId  String
+  orderItemId    String
+  variantId      String
+  quantity       Decimal @db.Decimal(14, 3)
+  restock        Boolean @default(false)
+  conditionNote  String?
 
-  salesReturn SalesReturn    @relation(fields: [salesReturnId], references: [id], onDelete: Cascade)
-  orderItem   OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
-  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  salesReturn SalesReturn    @relation(fields: [salesReturnId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  orderItem   OrderItem      @relation(fields: [orderItemId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  variant     ProductVariant @relation(fields: [variantId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([salesReturnId])
   @@index([orderItemId])
+  @@index([organizationId, variantId])
   @@map("sales_return_items")
 }

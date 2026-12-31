@@ -1,7 +1,7 @@
 // Products, sellable variants, SKU/barcode and product images.
 
 model Product {
-  id             String        @id @default(cuid())
+  id             String        @id @default(uuid())
   organizationId String
   categoryId     String?
   brandId        String?
@@ -15,12 +15,13 @@ model Product {
   updatedAt      DateTime      @updatedAt
   archivedAt     DateTime?
 
-  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  category     Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  brand        Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  category     Category?        @relation(fields: [categoryId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  brand        Brand?           @relation(fields: [brandId, organizationId], references: [id, organizationId], onDelete: Restrict)
   variants     ProductVariant[]
   images       ProductImage[]
 
+  @@unique([id, organizationId])
   @@unique([organizationId, slug])
   @@index([organizationId, status, createdAt])
   @@index([organizationId, categoryId, status])
@@ -29,7 +30,7 @@ model Product {
 }
 
 model ProductVariant {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   productId      String
   name           String?
@@ -43,8 +44,8 @@ model ProductVariant {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  product            Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  product            Product             @relation(fields: [productId, organizationId], references: [id, organizationId], onDelete: Cascade)
   inventoryBalances  InventoryBalance[]
   inventoryMovements InventoryMovement[]
   reservations       StockReservation[]
@@ -53,23 +54,26 @@ model ProductVariant {
   goodsReceiptItems  GoodsReceiptItem[]
   salesReturnItems   SalesReturnItem[]
 
+  @@unique([id, organizationId])
   @@unique([organizationId, sku])
   @@unique([organizationId, barcode])
-  @@index([productId, isActive])
+  @@index([organizationId, productId, isActive])
   @@index([organizationId, sellingPrice])
   @@map("product_variants")
 }
 
 model ProductImage {
-  id        String   @id @default(cuid())
-  productId String
-  url       String
-  altText   String?
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
+  id             String   @id @default(uuid())
+  organizationId String
+  productId      String
+  url            String
+  altText        String?
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
 
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product      Product      @relation(fields: [productId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
-  @@index([productId, sortOrder])
+  @@index([organizationId, productId, sortOrder])
   @@map("product_images")
 }

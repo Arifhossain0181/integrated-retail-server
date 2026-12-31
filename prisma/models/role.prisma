@@ -1,31 +1,63 @@
-// Organization membership and role assignment.
+// Organization membership, roles, and branch access.
 
 model OrganizationMember {
-  id             String           @id @default(cuid())
+  id             String           @id @default(uuid())
   organizationId String
   userId         String
-  roleId         String
-  branchId       String?
   status         MembershipStatus @default(ACTIVE)
   joinedAt       DateTime         @default(now())
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role         Role         @relation(fields: [roleId], references: [id], onDelete: Restrict)
-  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user         User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles        OrganizationMemberRole[]
+  branches     OrganizationMemberBranch[]
 
   @@unique([organizationId, userId])
+  @@unique([id, organizationId])
   @@index([organizationId, status])
   @@index([userId, status])
-  @@index([branchId])
   @@map("organization_members")
 }
 
+model OrganizationMemberRole {
+  id             String   @id @default(uuid())
+  organizationId String
+  memberId       String
+  roleId         String
+  createdAt      DateTime @default(now())
+
+  member       OrganizationMember @relation(fields: [memberId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  role         Role               @relation(fields: [roleId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([memberId, roleId])
+  @@index([roleId])
+  @@index([organizationId])
+  @@map("organization_member_roles")
+}
+
+model OrganizationMemberBranch {
+  id             String   @id @default(uuid())
+  organizationId String
+  memberId       String
+  branchId       String
+  createdAt      DateTime @default(now())
+
+  member       OrganizationMember @relation(fields: [memberId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  branch       Branch             @relation(fields: [branchId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([memberId, branchId])
+  @@index([branchId])
+  @@index([organizationId])
+  @@map("organization_member_branches")
+}
+
 model Role {
-  id             String   @id @default(cuid())
-  organizationId String?
+  id             String   @id @default(uuid())
+  organizationId String
   name           String
   code           String
   description    String?
@@ -33,11 +65,13 @@ model Role {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization Organization?        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  members      OrganizationMember[]
+  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  members      OrganizationMemberRole[]
   permissions  RolePermission[]
 
   @@unique([organizationId, code])
+  @@unique([organizationId, name])
+  @@unique([id, organizationId])
   @@index([organizationId])
   @@map("roles")
 }

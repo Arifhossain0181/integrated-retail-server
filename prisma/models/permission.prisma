@@ -1,7 +1,7 @@
 // Fine-grained permissions and role-permission mapping.
 
 model Permission {
-  id          String   @id @default(cuid())
+  id          String   @id @default(uuid())
   code        String   @unique
   description String?
   createdAt   DateTime @default(now())
@@ -17,7 +17,7 @@ model RolePermission {
   createdAt    DateTime @default(now())
 
   role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
 
   @@id([roleId, permissionId])
   @@index([permissionId])

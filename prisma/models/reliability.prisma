@@ -1,5 +1,5 @@
 model IdempotencyRecord {
-  id             String    @id @default(cuid())
+  id             String    @id @default(uuid())
   organizationId String
   scope          String
   key            String
@@ -9,8 +9,9 @@ model IdempotencyRecord {
   completedAt    DateTime?
   expiresAt      DateTime?
   createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@unique([organizationId, scope, key])
   @@index([expiresAt])
@@ -18,7 +19,7 @@ model IdempotencyRecord {
 }
 
 model OutboxEvent {
-  id             String       @id @default(cuid())
+  id             String       @id @default(uuid())
   organizationId String
   aggregateType  String
   aggregateId    String
@@ -30,8 +31,9 @@ model OutboxEvent {
   processedAt    DateTime?
   lastError      String?
   createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@index([status, availableAt])
   @@index([organizationId, aggregateType, aggregateId])
@@ -39,7 +41,7 @@ model OutboxEvent {
 }
 
 model AuditLog {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   actorId        String?
   action         String
@@ -51,11 +53,21 @@ model AuditLog {
   userAgent      String?
   createdAt      DateTime @default(now())
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   actor        User?        @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, createdAt])
   @@index([organizationId, entityType, entityId])
   @@index([actorId, createdAt])
   @@map("audit_logs")
+}
+
+model SystemSetting {
+  key         String   @id
+  value       String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("system_settings")
 }

@@ -1,7 +1,7 @@
 // Product category hierarchy.
 
 model Category {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   parentId       String?
   name           String
@@ -12,11 +12,12 @@ model Category {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  parent       Category?    @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  parent       Category?    @relation("CategoryHierarchy", fields: [parentId, organizationId], references: [id, organizationId], onDelete: Restrict)
   children     Category[]   @relation("CategoryHierarchy")
   products     Product[]
 
+  @@unique([id, organizationId])
   @@unique([organizationId, slug])
   @@index([organizationId, parentId, isActive])
   @@map("categories")
